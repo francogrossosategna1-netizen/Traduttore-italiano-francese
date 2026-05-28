@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Traduttore Italiano ↔ Francese</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f4f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      color: #1a1a1a;
+    }
+    .container {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid #e0dfd8;
+      padding: 2rem;
+      width: 100%;
+      max-width: 720px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1.75rem;
+    }
+    .header h1 { font-size: 20px; font-weight: 600; color: #1a1a1a; }
+    .lang-badge { font-size: 12px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+    .badge-it { background: #dbeafe; color: #1e40af; }
+    .badge-fr { background: #ede9fe; color: #5b21b6; }
+    .trad-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: start;
+      margin-bottom: 14px;
+    }
+    .trad-box {
+      background: #fff;
+      border: 1px solid #e0dfd8;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .trad-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      border-bottom: 1px solid #e0dfd8;
+      background: #f9f8f5;
+    }
+    .trad-box-lang { font-size: 13px; font-weight: 600; color: #555; letter-spacing: 0.02em; }
+    .char-count { font-size: 12px; color: #999; }
+    textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      resize: none;
+      padding: 14px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #1a1a1a;
+      font-family: inherit;
+      height: 170px;
+    }
+    .trad-output {
+      padding: 14px;
+      font-size: 15px;
+      line-height: 1.65;
+      min-height: 170px;
+      white-space: pre-wrap;
+      color: #1a1a1a;
+    }
+    .trad-output.placeholder { color: #bbb; font-style: italic; }
+    .trad-output.loading { color: #888; }
+    .swap-btn {
+      display: flex; align-items: center; justify-content: center;
+      width: 34px; height: 34px;
+      border: 1px solid #e0dfd8; border-radius: 50%;
+      background: #fff; cursor: pointer; color: #888;
+      margin-top: 44px; transition: background 0.15s; flex-shrink: 0;
+    }
+    .swap-btn:hover { background: #f5f4f0; color: #333; }
+    .btn-row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+    .btn-translate {
+      display: flex; align-items: center; gap: 6px;
+      padding: 9px 20px; border: 1px solid #c8c7c0; border-radius: 8px;
+      background: #fff; cursor: pointer; font-size: 14px; font-weight: 500;
+      color: #1a1a1a; font-family: inherit; transition: background 0.15s;
+    }
+    .btn-translate:hover { background: #f5f4f0; }
+    .btn-translate:active { transform: scale(0.98); }
+    .btn-translate:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-clear {
+      display: flex; align-items: center; gap: 5px;
+      padding: 9px 14px; border: none; background: transparent;
+      cursor: pointer; font-size: 13px; color: #888;
+      font-family: inherit; border-radius: 8px; transition: background 0.15s;
+    }
+    .btn-clear:hover { background: #f5f4f0; color: #333; }
+    .btn-copy {
+      display: flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border: none; background: transparent;
+      cursor: pointer; font-size: 12px; color: #888;
+      font-family: inherit; border-radius: 6px; transition: background 0.15s;
+    }
+    .btn-copy:hover { background: #ede9fe; color: #5b21b6; }
+    .api-section {
+      margin-bottom: 1.25rem;
+      padding: 14px 16px;
+      background: #f9f8f5;
+      border: 1px solid #e0dfd8;
+      border-radius: 10px;
+    }
+    .api-section label { font-size: 13px; color: #555; display: block; margin-bottom: 6px; font-weight: 500; }
+    .api-key-row { display: flex; gap: 8px; align-items: center; }
+    .api-key-row input {
+      flex: 1; padding: 8px 12px;
+      border: 1px solid #e0dfd8; border-radius: 8px;
+      font-size: 13px; font-family: inherit; outline: none;
+      background: #fff; color: #1a1a1a;
+    }
+    .api-key-row input:focus { border-color: #a5b4fc; }
+    .provider-tag {
+      font-size: 11px; padding: 3px 8px;
+      background: #e0e7ff; color: #3730a3;
+      border-radius: 20px; font-weight: 600; white-space: nowrap;
+    }
+    .examples { margin-top: 1.25rem; }
+    .examples-label { font-size: 12px; color: #aaa; margin-bottom: 7px; }
+    .example-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-size: 12px; padding: 4px 12px;
+      border: 1px solid #e0dfd8; border-radius: 20px;
+      cursor: pointer; color: #666; background: #fff;
+      font-family: inherit; transition: background 0.15s;
+    }
+    .chip:hover { background: #f5f4f0; color: #1a1a1a; }
+    @media (max-width: 540px) {
+      .trad-grid { grid-template-columns: 1fr; }
+      .swap-btn { margin: 0 auto; transform: rotate(90deg); }
+      .container { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <span class="lang-badge badge-it" id="badgeLeft">IT</span>
+    <i class="ti ti-arrows-exchange" style="color:#aaa;font-size:15px;" aria-hidden="true"></i>
+    <span class="lang-badge badge-fr" id="badgeRight">FR</span>
+    <h1>Traduttore</h1>
+  </div>
+
+  <div class="api-section">
+    <label for="apiKey">
+      <i class="ti ti-key" style="font-size:14px;vertical-align:-2px;margin-right:4px;" aria-hidden="true"></i>
+      Chiave API Regolo
+    </label>
+    <div class="api-key-row">
+      <input type="password" id="apiKey" placeholder="Incolla qui la tua chiave API di Regolo..." />
+      <span class="provider-tag">regolo.ai</span>
+    </div>
+  </div>
+
+  <div class="trad-grid">
+    <div class="trad-box">
+      <div class="trad-box-header">
+        <span class="trad-box-lang" id="langLeft">Italiano</span>
+        <span class="char-count" id="charCount">0 / 500</span>
+      </div>
+      <textarea id="inputText" placeholder="Scrivi qui il testo in italiano..." maxlength="500"></textarea>
+    </div>
+
+    <button class="swap-btn" id="swapBtn" aria-label="Inverti lingue" title="Inverti lingue">
+      <i class="ti ti-arrows-exchange" style="font-size:16px;" aria-hidden="true"></i>
+    </button>
+
+    <div class="trad-box">
+      <div class="trad-box-header">
+        <span class="trad-box-lang" id="langRight">Français</span>
+        <button class="btn-copy" id="copyBtn">
+          <i class="ti ti-copy" aria-hidden="true"></i> Copia
+        </button>
+      </div>
+      <div class="trad-output placeholder" id="outputText">La traduzione apparirà qui...</div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-translate" id="translateBtn">
+      <i class="ti ti-language" aria-hidden="true"></i>
+      Traduci
+    </button>
+    <button class="btn-clear" id="clearBtn">
+      <i class="ti ti-trash" aria-hidden="true"></i>
+      Cancella
+    </button>
+  </div>
+
+  <div class="examples">
+    <div class="examples-label">Prova con un esempio:</div>
+    <div class="example-chips">
+      <button class="chip" data-text="Buongiorno, come stai?">Saluti</button>
+      <button class="chip" data-text="Vorrei prenotare un tavolo per due persone.">Ristorante</button>
+      <button class="chip" data-text="Dov'è la stazione dei treni?">Viaggi</button>
+      <button class="chip" data-text="Quanto costa questo prodotto?">Shopping</button>
+      <button class="chip" data-text="Mi chiamo Marco e sono di Milano.">Presentazione</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const REGOLO_ENDPOINT = 'https://api.regolo.ai/v1/chat/completions';
+  const MODEL = 'gpt-oss-120b';
+
+  const inputEl = document.getElementById('inputText');
+  const outputEl = document.getElementById('outputText');
+  const charCountEl = document.getElementById('charCount');
+  const translateBtn = document.getElementById('translateBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const swapBtn = document.getElementById('swapBtn');
+  const apiKeyEl = document.getElementById('apiKey');
+
+  let direction = 'it-fr';
+  let lastTranslation = '';
+
+  inputEl.addEventListener('input', () => {
+    charCountEl.textContent = inputEl.value.length + ' / 500';
+  });
+
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      inputEl.value = chip.dataset.text;
+      charCountEl.textContent = chip.dataset.text.length + ' / 500';
+      outputEl.className = 'trad-output placeholder';
+      outputEl.textContent = 'La traduzione apparirà qui...';
+      lastTranslation = '';
+    });
+  });
+
+  clearBtn.addEventListener('click', () => {
+    inputEl.value = '';
+    charCountEl.textContent = '0 / 500';
+    outputEl.className = 'trad-output placeholder';
+    outputEl.textContent = 'La traduzione apparirà qui...';
+    lastTranslation = '';
+  });
+
+  copyBtn.addEventListener('click', () => {
+    if (!lastTranslation) return;
+    navigator.clipboard.writeText(lastTranslation).then(() => {
+      copyBtn.innerHTML = '<i class="ti ti-check"></i> Copiato!';
+      setTimeout(() => { copyBtn.innerHTML = '<i class="ti ti-copy"></i> Copia'; }, 2000);
+    });
+  });
+
+  swapBtn.addEventListener('click', () => {
+    const currentInput = inputEl.value;
+    const currentOutput = lastTranslation;
+    inputEl.value = currentOutput;
+    charCountEl.textContent = currentOutput.length + ' / 500';
+    if (currentOutput) {
+      outputEl.className = 'trad-output';
+      outputEl.textContent = currentInput;
+      lastTranslation = currentInput;
+    } else {
+      outputEl.className = 'trad-output placeholder';
+      outputEl.textContent = 'La traduzione apparirà qui...';
+      lastTranslation = '';
+    }
+    const langLeft = document.getElementById('langLeft');
+    const langRight = document.getElementById('langRight');
+    const badgeLeft = document.getElementById('badgeLeft');
+    const badgeRight = document.getElementById('badgeRight');
+    if (direction === 'it-fr') {
+      direction = 'fr-it';
+      langLeft.textContent = 'Français'; langRight.textContent = 'Italiano';
+      badgeLeft.textContent = 'FR'; badgeLeft.className = 'lang-badge badge-fr';
+      badgeRight.textContent = 'IT'; badgeRight.className = 'lang-badge badge-it';
+      inputEl.placeholder = 'Écrivez ici le texte en français...';
+    } else {
+      direction = 'it-fr';
+      langLeft.textContent = 'Italiano'; langRight.textContent = 'Français';
+      badgeLeft.textContent = 'IT'; badgeLeft.className = 'lang-badge badge-it';
+      badgeRight.textContent = 'FR'; badgeRight.className = 'lang-badge badge-fr';
+      inputEl.placeholder = 'Scrivi qui il testo in italiano...';
+    }
+  });
+
+  translateBtn.addEventListener('click', async () => {
+    const text = inputEl.value.trim();
+    const apiKey = apiKeyEl.value.trim();
+    if (!text) { alert('Inserisci del testo da tradurre.'); return; }
+    if (!apiKey) { alert('Inserisci la tua chiave API Regolo.'); return; }
+
+    outputEl.className = 'trad-output loading';
+    outputEl.textContent = 'Traduzione in corso...';
+    translateBtn.disabled = true;
+
+    const srcLang = direction === 'it-fr' ? 'italiano' : 'francese';
+    const tgtLang = direction === 'it-fr' ? 'francese' : 'italiano';
+
+    try {
+      const res = await fetch(REGOLO_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + apiKey
+        },
+        body: JSON.stringify({
+          model: MODEL,
+          max_tokens: 1000,
+          messages: [
+            {
+              role: 'system',
+              content: `Sei un traduttore professionale. Traduci sempre da ${srcLang} a ${tgtLang}. Rispondi SOLO con la traduzione, senza spiegazioni né virgolette.`
+            },
+            {
+              role: 'user',
+              content: text
+            }
+          ]
+        })
+      });
+
+      const data = await res.json();
+      if (data.error) {
+        outputEl.className = 'trad-output placeholder';
+        outputEl.textContent = 'Errore API: ' + data.error.message;
+      } else {
+        const translation = data.choices?.[0]?.message?.content?.trim();
+        if (translation) {
+          outputEl.className = 'trad-output';
+          outputEl.textContent = translation;
+          lastTranslation = translation;
+        } else {
+          outputEl.className = 'trad-output placeholder';
+          outputEl.textContent = 'Nessuna risposta ricevuta. Riprova.';
+        }
+      }
+    } catch (e) {
+      outputEl.className = 'trad-output placeholder';
+      outputEl.textContent = 'Errore di connessione. Controlla la chiave API e riprova.';
+    }
+    translateBtn.disabled = false;
+  });
+</script>
+</body>
+</html>
